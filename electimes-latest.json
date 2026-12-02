@@ -1,25 +1,22 @@
 {
   "product": "electimes-office",
   "platform": "win32-x64",
-  "version": "1.0.15",
-  "build": 115,
-  "minBuild": 106,
-  "maxBuild": 114,
+  "version": "1.0.20",
+  "build": 120,
+  "minBuild": 118,
+  "maxBuild": 119,
   "notes": [
-    "AI와 웹 AI를 하나의 AI 메뉴에 묶었습니다. 화살표에서 문서 AI와 웹 AI를 선택합니다.",
-    "기사 업무 메뉴에서 기자용 기사입력과 데스크용 기사관리를 전환합니다. 각 CMS 화면과 로그인 세션을 따로 유지합니다.",
-    "홈 메뉴 전환 시 화면 위치가 움직이던 현상과 한글 눈금자의 들여쓰기 표시 및 조절을 개선했습니다.",
-    "한글 본문에서 더블클릭으로 단어를 선택하는 동작을 수정했습니다.",
-    "DOCX에서 선택한 본문을 문자열을 표로 기능으로 변환할 수 있도록 수정했습니다."
+    "업데이트 배포 주소를 GitHub로 변경했습니다. 다음 버전부터 프로그램에서 GitHub 배포 목록과 설치 파일을 받습니다.",
+    "1.0.19의 상단 로고 업무 패널과 문서 탭 사이 패널 열림 상태 동기화를 포함합니다."
   ],
   "installer": {
-    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.15/ElectimesOffice-Update-1.0.15-x64.exe",
-    "size": 31566694,
-    "sha256": "820d8fb0e641e48dca766b212522c4eb30611803c6ad3075a662f7b40243c5e4"
+    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.20/ElectimesOffice-Update-1.0.20-x64.exe",
+    "size": 2524266,
+    "sha256": "a8218fd66b0dbbbd17492cf55237cb557c9c21ec63661299e5c5b3c98020a4d9"
   },
   "fullInstaller": {
-    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.15/ElectimesOffice-Setup-1.0.15-x64.exe",
-    "size": 300839685,
-    "sha256": "31d5fb49810380cbfee971595021d45286bce0b5dd8d4608750baff1ff079bdf"
+    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.20/ElectimesOffice-Setup-1.0.20-x64.exe",
+    "size": 303885635,
+    "sha256": "dc9481dfbc2bd5ac8886cc8f065eac4eeaf3b2a212ad3c5569a4b60aae63a1ae"
   }
 }
