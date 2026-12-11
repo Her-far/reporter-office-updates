@@ -13,7 +13,17 @@ try {
         throw 'Office installation not found'
     }
     $code = 5
-    $handle = [IO.File]::Open($application, 'Open', 'ReadWrite', 'None')
+    # Serialize patch runs independently of antivirus and Explorer reads of the EXE.
+    $lock = Join-Path $resources '.electimes-update.lock'
+    $handle = [IO.FileStream]::new($lock, 'OpenOrCreate', 'ReadWrite', 'None', 4096, 'DeleteOnClose')
+    function RunningOffice {
+        Get-Process -Name 'Electimes Office' -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -eq $application }
+    }
+    for ($attempt = 0; $attempt -lt 40 -and (RunningOffice); $attempt++) {
+        Start-Sleep -Milliseconds 250
+    }
+    if (RunningOffice) { throw 'Office is still running' }
     $code = 4
     $version = Get-Content -LiteralPath $versionPath -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($version.build -notin 118,119,120,121 -or $version.version -ne ('1.0.' + ([int]$version.build - 100))) {
@@ -33,6 +43,10 @@ try {
             throw "Invalid payload: $($entry.path)"
         }
         [pscustomobject]@{ dest=$dest; temp=$temp; old="$temp.bak"; exists=[IO.File]::Exists($dest) }
+    }
+    if (RunningOffice) {
+        $code = 5
+        throw 'Close Office before applying the update'
     }
     foreach ($item in $items) {
         if ($item.exists) {
