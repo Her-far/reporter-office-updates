@@ -1,22 +1,20 @@
 {
   "product": "electimes-office",
   "platform": "win32-x64",
-  "version": "1.0.20",
-  "build": 120,
+  "version": "1.0.21",
+  "build": 121,
   "minBuild": 118,
-  "maxBuild": 119,
+  "maxBuild": 120,
   "notes": [
-    "업데이트 배포 주소를 GitHub로 변경했습니다. 다음 버전부터 프로그램에서 GitHub 배포 목록과 설치 파일을 받습니다.",
-    "1.0.19의 상단 로고 업무 패널과 문서 탭 사이 패널 열림 상태 동기화를 포함합니다."
+    "1.0.18~1.0.20 및 1.0.20 R2용 누적 업데이트입니다.",
+    "업데이트 목록과 설치 파일을 GitHub에서 직접 받습니다.",
+    "한글에서 가로선이 연결된 제목을 본문으로 끌어 옮길 때 글자 서식을 유지하고 가로선은 원래 자리에 둡니다.",
+    "HWPX 편집 중 쪽 하단에 큰 공백이 생기는 문제를 개선했습니다.",
+    "이전 1.0.20 R2의 한글 편집 및 업무 패널 수정 사항을 포함합니다."
   ],
   "installer": {
-    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.20/ElectimesOffice-Update-1.0.20-x64.exe",
-    "size": 2524266,
-    "sha256": "a8218fd66b0dbbbd17492cf55237cb557c9c21ec63661299e5c5b3c98020a4d9"
-  },
-  "fullInstaller": {
-    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.20/ElectimesOffice-Setup-1.0.20-x64.exe",
-    "size": 303885635,
-    "sha256": "dc9481dfbc2bd5ac8886cc8f065eac4eeaf3b2a212ad3c5569a4b60aae63a1ae"
+    "url": "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.21/ElectimesOffice-Update-1.0.21-x64.exe",
+    "size": 24427092,
+    "sha256": "cd0fa4bb5d5fba35d3f94e2fccad8ce3e7795bc9e8d94b98d3a6c02146d29cc0"
   }
 }
