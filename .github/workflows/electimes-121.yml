@@ -1,0 +1,93 @@
+name: Publish Electimes Office 1.0.21
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/electimes-121.yml', 'electimes-121/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: electimes-production-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PATCH: ElectimesOffice-Update-1.0.21-x64.exe
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the cumulative installer from the GitHub baseline
+        run: |
+          $ErrorActionPreference='Stop'
+          if ((Get-Content -Raw electimes-latest.json | ConvertFrom-Json).build -ne 120) { throw 'Feed has changed' }
+          curl.exe -fsSL --retry 3 "https://github.com/Her-far/reporter-office-updates/releases/download/electimes-v1.0.20/ElectimesOffice-Setup-1.0.20-x64.exe" -o base120.exe
+          if ($LASTEXITCODE) { throw 'GitHub baseline download failed' }
+          python electimes-121/build.py base120.exe
+          if ($LASTEXITCODE) { throw 'Payload checksum error' }
+          $nsis = 'C:\Program Files (x86)\NSIS\makensis.exe'
+          if (!(Test-Path $nsis)) { choco install nsis -y --no-progress; if ($LASTEXITCODE) { throw 'NSIS missing' } }
+          Copy-Item electimes-121/setup.nsi,electimes-121/apply.ps1,electimes-121/release.json .
+          & $nsis /INPUTCHARSET UTF8 /V2 setup.nsi
+          if ($LASTEXITCODE) { throw 'Installer build failed' }
+          python electimes-121/feed.py
+          if ($LASTEXITCODE) { throw 'Feed generation failed' }
+      - name: Verify the original 1.0.20 update client and install from 1.0.18 and 1.0.20
+        run: |
+          $ErrorActionPreference='Stop'
+          function Install($file,$dir) {
+            $p=Start-Process -FilePath (Resolve-Path $file) -ArgumentList "/S /D=$dir" -PassThru -Wait
+            if ($p.ExitCode) {
+              Get-Content "$env:TEMP\ElectimesOffice-Update-121.log" -ErrorAction SilentlyContinue
+              throw "Installer failed $file ($($p.ExitCode))"
+            }
+          }
+          function Check($dir,$build) {
+            node electimes-121/check.cjs "$dir\resources" $build feed.json $env:PATCH
+            if ($LASTEXITCODE) { throw 'Client or payload verification failed' }
+          }
+          $dir="$env:RUNNER_TEMP\Electimes Office 120"
+          Install base120.exe $dir
+          Check $dir 120
+          Install $env:PATCH $dir
+          Check $dir 121
+          Install $env:PATCH $dir
+          Check $dir 121
+          $other="$env:RUNNER_TEMP\Electimes Office 118"
+          Install base118.exe $other
+          Install $env:PATCH $other
+          Check $other 121
+          $app=Start-Process "$dir\Electimes Office.exe" -ArgumentList "--user-data-dir=$env:RUNNER_TEMP\electimes-profile" -PassThru
+          try {
+            $end=(Get-Date).AddSeconds(70)
+            do { Start-Sleep 1; $app.Refresh() } while (!$app.HasExited -and !$app.MainWindowHandle -and (Get-Date) -lt $end)
+            if ($app.HasExited -or !$app.MainWindowHandle) { throw 'Office did not open' }
+          } finally { if (!$app.HasExited) { taskkill /PID $app.Id /T /F | Out-Null } }
+      - name: Verify release asset before publishing the update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $tag='electimes-v1.0.21'
+          $feed=Get-Content -Raw feed.json | ConvertFrom-Json
+          git pull --ff-only origin main
+          if ($LASTEXITCODE -or (Get-Content -Raw electimes-latest.json | ConvertFrom-Json).build -ne 120) { throw 'Feed has changed' }
+          gh release create $tag $env:PATCH --draft --target $env:GITHUB_SHA --title '전기신문 오피스 1.0.21 누적 업데이트' --notes ($feed.notes -join "`n`n")
+          if ($LASTEXITCODE) { throw 'Release creation failed' }
+          $asset=(gh release view $tag --json assets | ConvertFrom-Json).assets | Where-Object name -eq $env:PATCH
+          if ($asset.size -ne $feed.installer.size -or $asset.digest -ne ('sha256:'+$feed.installer.sha256)) { throw 'Asset mismatch' }
+          gh release edit $tag --draft=false --latest
+          if ($LASTEXITCODE) { throw 'Publication failed' }
+          curl.exe -fsSL --retry 4 --retry-all-errors $feed.installer.url -o verified.exe
+          if ($LASTEXITCODE -or (Get-FileHash verified.exe).Hash -ne $feed.installer.sha256) { throw 'Public download verification failed' }
+          Copy-Item feed.json electimes-latest.json -Force
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add electimes-latest.json
+          git commit -m 'Publish Electimes Office 1.0.21 GitHub update feed'
+          if ($LASTEXITCODE) { throw 'Feed commit failed' }
+          git push origin HEAD:main
+          if ($LASTEXITCODE) { throw 'Feed push failed' }
