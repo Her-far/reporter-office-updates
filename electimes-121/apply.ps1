@@ -8,6 +8,15 @@ $changed = New-Object System.Collections.Stack
 $keepBackup = $false
 $handle = $null
 $code = 4
+function Sha256Hex($file) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($file)
+        try {
+            return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '')
+        } finally { $stream.Dispose() }
+    } finally { $sha.Dispose() }
+}
 try {
     if (!(Test-Path -LiteralPath $application) -or !(Test-Path -LiteralPath (Join-Path $resources 'app.asar'))) {
         throw 'Office installation not found'
@@ -39,7 +48,7 @@ try {
         $source = Join-Path "$PSScriptRoot\payload" $entry.path
         $temp = Join-Path $backup ([guid]::NewGuid().ToString('N'))
         [IO.File]::Copy($source, $temp)
-        if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $entry.sha256) {
+        if ((Sha256Hex $temp) -ne $entry.sha256) {
             throw "Invalid payload: $($entry.path)"
         }
         [pscustomobject]@{ dest=$dest; temp=$temp; old="$temp.bak"; exists=[IO.File]::Exists($dest) }
