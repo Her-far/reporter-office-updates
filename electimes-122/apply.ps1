@@ -24,7 +24,8 @@ try {
     $code = 5
     # Serialize patch runs independently of antivirus and Explorer reads of the EXE.
     $lock = Join-Path $resources '.electimes-update.lock'
-    $handle = [IO.FileStream]::new($lock, 'OpenOrCreate', 'ReadWrite', 'None', 4096, [IO.FileOptions]::DeleteOnClose)
+    # Use explicit enum types for the Windows PowerShell 5.1 .NET overloads.
+    $handle = [IO.FileStream]::new([string]$lock, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None, [int]4096, [IO.FileOptions]::DeleteOnClose)
     function RunningOffice {
         Get-Process -Name 'Electimes Office' -ErrorAction SilentlyContinue |
             Where-Object { $_.Path -eq $application }
